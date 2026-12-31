@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><title>Calculadora Prospera</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#20242b;background:#f3f5f7}*{box-sizing:border-box}body{margin:0;padding:0 0 28px}.top{background:#000000;color:white;padding:22px 18px 25px;border-radius:0 0 22px 22px}.top small{opacity:.9;font-weight:600;letter-spacing:.08em}.top h1{font-size:23px;margin:7px 0 3px}.top p{margin:0;font-size:13px;opacity:.9}.wrap{max-width:680px;margin:auto;padding:14px}.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #1825360d}.card h2{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:12px;color:#68717d;margin-bottom:5px}.field input{width:100%;border:1px solid #d9dee5;border-radius:10px;padding:12px;font-size:16px;background:#fff;color:#20242b}.field input:focus{outline:2px solid #ffb3b3;border-color:#000000}.metric{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf0f2;font-size:14px}.metric:last-child{border:0}.metric strong{font-variant-numeric:tabular-nums}.result{background:#202b3a;color:#fff}.result .big{font-size:35px;font-weight:800;letter-spacing:-1px;margin:4px 0}.result p{font-size:12px;color:#d8e0e8;margin:0}.dedhead{display:flex;justify-content:space-between;align-items:center}.dedrow{display:grid;grid-template-columns:1fr 112px 36px;gap:7px;margin:8px 0}.dedrow input{min-width:0;border:1px solid #d9dee5;border-radius:9px;padding:10px;font-size:14px}.del{border:0;background:#fff0f0;color:#000000;border-radius:9px;font-size:19px}.add,.secondary{border:1px solid #ec0000;color:#000000;background:white;border-radius:10px;padding:10px 13px;font-weight:650}.add{width:100%;margin-top:6px}.hint{font-size:11px;color:#7b8490;margin:8px 0 0}.actions{display:flex;gap:9px}.actions button{flex:1}.secondary{border-color:#cbd1d8;color:#394452}
+.foot{
+  display:block;
+  text-align:center !important;
+  width:100%;
+  margin:18px auto 0;
+  font-size:11px;
+  color:#87909a;
+}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.dedrow{grid-template-columns:1fr 95px 34px}}
+</style></head><body>
+<header class="top"><small>SANTANDER PROSPERA</small><h1>Calculadora de Meta</h1><p>Acompanhamento de inadimplência • cálculo automático</p></header>
+<section class="card"><h2>Metas e valores atuais</h2><div class="grid">
+<div class="field"><label for="metaUG">Meta UG (R$)</label><input id="metaUG" inputmode="decimal"></div>
+<div class="field"><label for="baseUG">UG atual antes das deduções (R$)</label><input id="baseUG" inputmode="decimal"></div>
+<div class="field"><label for="metaLY">Meta LY (R$)</label><input id="metaLY" inputmode="decimal"></div>
+<div class="field"><label for="baseLY">LY atual antes das deduções (R$)</label><input id="baseLY" inputmode="decimal"></div>
+</div><p class="hint">Altere os valores conforme sua meta e posição atual.</p></section>
+<section class="card"><div class="dedhead"><h2>Deduções UG</h2><strong id="sumUG">R$ 0,00</strong></div><div id="listUG"></div><button class="add" onclick="addDed('UG')">+ Adicionar dedução UG</button><div class="metric"><span>UG atual após deduções</span><strong id="netUG">—</strong></div></section>
+<section class="card"><div class="dedhead"><h2>Deduções LY</h2><strong id="sumLY">R$ 0,00</strong></div><div id="listLY"></div><button class="add" onclick="addDed('LY')">+ Adicionar dedução LY</button><div class="metric"><span>LY atual após deduções</span><strong id="netLY">—</strong></div></section>
+<section class="card"><h2>Indicadores</h2><div class="metric"><span>Percentual UG (meta ÷ atual)</span><strong id="pctUG">—</strong></div><div class="metric"><span>Percentual LY (meta ÷ atual)</span><strong id="pctLY">—</strong></div><div class="metric"><span>Peso UG</span><strong>65%</strong></div><div class="metric"><span>Peso LY</span><strong>35%</strong></div></section>
+<section class="card result"><p>RESULTADO FINAL PONDERADO</p><div class="big" id="final">—</div><p id="status">Informe os valores para calcular.</p></section>
+<section class="card">
+  <details>   <summary>Meu histórico</summary>
+  <p>Seus cálculos salvos neste aparelho.</p>
+
+  <div class="field">
+    <label for="nomeHistorico">Nome do cálculo</label>
+    <input
+      id="nomeHistorico"
+      type="text"
+      placeholder="Ex.: Minha meta"
+    >
+  </div>
+
+  <button class="add" onclick="salvarHistorico()">
+    Salvar cálculo
+  </button>
+
+  <button class="secondary" onclick="verHistorico()">
+    Ver histórico
+  </button>
+
+  <div id="historico"></div>
+  </details>
+</section>
+<div class="actions">
+  
+  <button class="secondary" onclick="resetAll()">Restaurar padrão</button>
+  <button class="secondary" onclick="window.print()">Imprimir / PDF</button>
+</div>
+
+<div class="foot">Os dados ficam salvos neste aparelho. Confira os valores antes de usar.</div>
+<div class="foot">
+  <strong>Desenvolvido por Antonio Caetano</strong><br>
+  Calculadora de meta • 2027
+</div>
+</main>
+<div id="confirmacaoExcluir" style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.6);
+z-index:9999;
+align-items:center;
+justify-content:center;
+padding:20px;
+">
+  <div style="
+  background:white;
+  padding:22px;
+  border-radius:14px;
+  width:100%;
+  max-width:320px;
+  text-align:center;
+  ">
+    <h3>Confirmar exclusão</h3>
+    <p>Deseja realmente apagar este cálculo?</p>
+    <button id="btnSimExcluir" class="add">SIM</button>
+    <button id="btnNaoExcluir" class="secondary">NÃO</button>
+  </div>
+</div>
+  <div id="confirmacaoSalvo" style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.6);
+z-index:10000;
+align-items:center;
+justify-content:center;
+padding:20px;
+">
+  <div style="
+  background:white;
+  padding:22px;
+  border-radius:14px;
+  width:100%;
+  max-width:320px;
+  text-align:center;
+  ">
+    <h3>Cálculo salvo!</h3>
+    <p>Seu cálculo foi salvo com sucesso.</p>
+    <button id="btnOkSalvo" class="add">OK</button>
+  </div>
+  </div>
+<script>
+const defaults={metaUG:0,baseUG:0,metaLY:0,baseLY:0,dedUG:[],dedLY:[]};
+let data;try{data=JSON.parse(localStorage.getItem('prospera_calc_v1'))||structuredClone(defaults)}catch(e){data=structuredClone(defaults)}
+const fmt=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=n=>Number.isFinite(n)?(n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'—';
+function num(v){if(typeof v==='number')return v;let s=String(v??'').trim().replace(/\s/g,'').replace(/\./g,'').replace(',','.');return Number(s)||0}
+function moneyInput(n){ return Number(n||0).toLocaleString('pt-BR',{ minimumFractionDigits:2, maximumFractionDigits:2 }); }  function formatTyping(input){ let digits=input.value.replace(/\D/g,''); let value=Number(digits)/100; input.value=value.toLocaleString('pt-BR',{ minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function save(){localStorage.setItem('prospera_calc_v1',JSON.stringify(data))}
+function renderDeds(k){let el=document.getElementById('list'+k);el.innerHTML='';data['ded'+k].forEach((d,i)=>{let row=document.createElement('div');row.className='dedrow';let name=document.createElement('input');name.placeholder='Nome do cliente';name.value=d.name||'';name.setAttribute('aria-label','Descrição da dedução');name.oninput=()=>{d.name=name.value;save()};let val=document.createElement('input');val.placeholder='0,00';val.inputMode='decimal';val.value=num(d.value)===0?'':moneyInput(d.value); val.onfocus=()=>{if(num(val.value)===0)val.value=''};val.setAttribute('aria-label','Valor da dedução');val.oninput=()=>{ formatTyping(val); d.value=num(val.value); update(); };let del=document.createElement('button');del.className='del';del.textContent='×';del.onclick=()=>{data['ded'+k].splice(i,1);save();render();};row.append(name,val,del);el.append(row)})}
+function addDed(k){data['ded'+k].push({name:'',value:0});save();renderDeds(k);update()}
+function render(){['metaUG','baseUG','metaLY','baseLY'].forEach(id=>{let e=document.getElementById(id);e.value=num(data[id])===0?'':moneyInput(data[id]); e.onfocus=()=>{if(num(e.value)===0)e.value=''};e.oninput=()=>{ formatTyping(e); data[id]=num(e.value); update(); };});renderDeds('UG');renderDeds('LY');update()}
+function update(){let sU=data.dedUG.reduce((a,d)=>a+num(d.value),0),sL=data.dedLY.reduce((a,d)=>a+num(d.value),0),u=num(data.baseUG)-sU,l=num(data.baseLY)-sL;
+document.getElementById('sumUG').textContent=fmt(sU);document.getElementById('sumLY').textContent=fmt(sL);document.getElementById('netUG').textContent=fmt(u);document.getElementById('netLY').textContent=fmt(l);
+let pu=u>0?num(data.metaUG)/u:NaN,pl=l>0?num(data.metaLY)/l:NaN,res=pu*.65+pl*.35;
+document.getElementById('pctUG').textContent=pct(pu);document.getElementById('pctLY').textContent=pct(pl);document.getElementById('final').textContent=pct(res);
+document.getElementById('status').textContent=Number.isFinite(res)?'Cálculo com pesos de 65% UG e 35% LY.':'Confira os valores atuais: precisam ser maiores que zero.';
+save()}
+function resetAll(){if(!confirm('Restaurar os valores padrão e apagar as deduções?'))return;data=structuredClone(defaults);render()}
+
+const CHAVE_HISTORICO = 'historico_metas_prospera';
+  
+let indiceExcluirPendente = null;
+function lerHistorico() {
+  try {
+    const lista = JSON.parse(
+      localStorage.getItem(CHAVE_HISTORICO) || '[]'
+    );
+    return Array.isArray(lista) ? lista : [];
+  } catch (erro) {
+    return [];
+  }
+}
+
+function salvarHistorico() {
+  const campo = document.getElementById('nomeHistorico');
+  const nome = campo.value.trim();
+
+  if (!nome) {
+    alert('Digite um nome para o cálculo.');
+    campo.focus();
+    return;
+  }
+
+  try {
+    const historico = lerHistorico();
+
+    historico.unshift({
+      nome: nome,
+      data: new Date().toLocaleString('pt-BR'),
+      valores: JSON.parse(JSON.stringify(data))
+    });
+
+    localStorage.setItem(
+      CHAVE_HISTORICO,
+      JSON.stringify(historico)
+    );
+
+    campo.value = '';
+    document.getElementById('confirmacaoSalvo').style.display = 'flex';
+    verHistorico();
+
+  } catch (erro) {
+    alert('Erro ao salvar. Verifique o armazenamento do navegador.');
+  }
+}
+
+function verHistorico() {
+  const area = document.getElementById('historico');
+  const historico = lerHistorico();
+
+  area.innerHTML = '';
+
+  if (historico.length === 0) {
+    area.textContent = 'Nenhum cálculo salvo.';
+    return;
+  }
+
+  historico.forEach((item, indice) => {
+    const linha = document.createElement('div');
+    linha.style.padding = '12px 0';
+    linha.style.borderBottom = '1px solid #ddd';
+
+    const titulo = document.createElement('strong');
+    titulo.textContent = item.nome || 'Cálculo sem nome';
+
+    const dataTexto = document.createElement('p');
+    dataTexto.textContent = item.data || '';
+
+    const abrir = document.createElement('button');
+    abrir.className = 'secondary';
+    abrir.textContent = 'Abrir cálculo';
+
+    abrir.onclick = function() {
+      data = JSON.parse(JSON.stringify(item.valores));
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    const campoNome = document.createElement('input');
+    campoNome.type = 'text';
+    campoNome.value = item.nome || '';
+    campoNome.placeholder = 'Novo nome';
+    campoNome.style.cssText =
+      'width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px';
+
+    const renomear = document.createElement('button');
+    renomear.className = 'secondary';
+    renomear.textContent = 'Salvar novo nome';
+
+    renomear.onclick = function() {
+      const novoNome = campoNome.value.trim();
+
+      if (!novoNome) {
+        alert('Digite um nome válido.');
+        return;
+      }
+
+      const lista = lerHistorico();
+      lista[indice].nome = novoNome;
+
+      localStorage.setItem(
+        CHAVE_HISTORICO,
+        JSON.stringify(lista)
+      );
+
+      verHistorico();
+    };
+
+    const excluir = document.createElement('button');
+    excluir.className = 'secondary';
+    excluir.textContent = 'Excluir';
+
+    excluir.onclick = function() {
+  indiceExcluirPendente = indice;
+  document.getElementById('confirmacaoExcluir').style.display = 'flex';
+};
+
+    linha.append(
+      titulo,
+      dataTexto,
+      abrir,
+      campoNome,
+      renomear,
+      excluir
+    );
+
+    area.appendChild(linha);
+  });
+}
+document.getElementById('btnSimExcluir').onclick = function() {
+  if (indiceExcluirPendente === null) return;
+
+  const lista = lerHistorico();
+  lista.splice(indiceExcluirPendente, 1);
+
+  localStorage.setItem(
+    CHAVE_HISTORICO,
+    JSON.stringify(lista)
+  );
+
+  indiceExcluirPendente = null;
+  document.getElementById('confirmacaoExcluir').style.display = 'none';
+
+  verHistorico();
+};
+
+document.getElementById('btnNaoExcluir').onclick = function() {
+  indiceExcluirPendente = null;
+  document.getElementById('confirmacaoExcluir').style.display = 'none';
+};
+  document.getElementById('btnOkSalvo').onclick = function() {
+  document.getElementById('confirmacaoSalvo').style.display = 'none';
+};
+render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "Calculadora Prospera",
+  "short_name": "Prospera",
+  "description": "Calculadora de metas Santander Prospera",
+  "start_url": "./Calculadora_Meta_Prospera.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#000000"
+}
